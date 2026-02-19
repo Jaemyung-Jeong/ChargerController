@@ -1,0 +1,9 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/">
+        <file>images/Main.png</file>
+        <file>images/Charging.png</file>
+        <file>images/End.png</file>
+        <file>images/Error.png</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,19 @@
+# Qt build output
+ChargerController_Release/
+
+# Qt Creator IDE files
+*.pro.user
+*.pro.user.*
+
+# Compiled object files
+*.o
+*.a
+*.obj
+
+# PDF documents (binary)
+*.pdf
+
+# Qt moc generated files (in source tree)
+moc_*.cpp
+moc_*.h
+qrc_*.cpp

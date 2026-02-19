@@ -1,0 +1,96 @@
+★★★★★★ CAN 인터페이스 뒤바뀌어있음.
+device tree overlay에서 스왑 — /boot/firmware/config.txt에서 can0↔can1 할당을 바꿈 하지만 비추 그냥 포트를 바꿔끼는것을 추천
+
+★★★★★
+CAN 속도를 맞춰주어야함. PLC-500K PS-125K
+
+
+★★★설치
+  sudo apt update && sudo apt upgrade -y
+  sudo apt install -y \
+    qt5-qmake \
+    qtbase5-dev \
+    qtbase5-dev-tools \
+    libqt5serialport5-dev \
+    build-essential \
+    g++ \
+    can-utils \
+    libsocketcan-dev
+	
+★★★Timezone에러 발생
+ find . -exec touch {} +
+
+★★★빌드
+  cd ~/ChargerController
+  rm -rf build && mkdir build && cd build
+  qmake ../ChargerController.pro
+  make -j$(nproc)
+
+★★★자동실행모드
+cd ~/ChargerController
+chmod +x install.sh
+sudo ./install.sh
+
+★★★CAN 인터페이스 설정
+
+# 1. 두 채널 모두 완전히 끕니다.
+sudo ip link set can0 down
+sudo ip link set can1 down
+
+# 2. CAN 컨트롤러 드라이버를 잠시 내렸다가 다시 올립니다. (하드웨어 리셋 효과)
+sudo modprobe -r mcp251x
+sudo modprobe mcp251x
+
+# 3. 다시 속도를 설정해서 켭니다.
+sudo ip link set can0 up type can bitrate 125000 restart-ms 100
+sudo ip link set can1 up type can bitrate 500000 restart-ms 100
+
+# 4. 송신 버퍼 확장 (필수)
+sudo ip link set can0 txqueuelen 1000
+sudo ip link set can1 txqueuelen 1000
+
+★★★실행 
+sudo ./ChargerController
+
+★★라즈베리파이에서 한글 폰트 설치 (한글깨지면)
+  sudo apt install fonts-nanum fonts-nanum-coding
+
+
+
+
+---해봐야함-------
+  라즈베리파이 부팅 시 자동실행 설정
+
+  1. 서비스 파일 생성
+  sudo nano /etc/systemd/system/charger.service
+
+  2. 아래 내용 입력 후 저장 (Ctrl+O, Enter, Ctrl+X)
+  [Unit]
+  Description=EV Charger Controller
+  After=graphical.target
+
+  [Service]
+  Type=simple
+  User=en
+  Environment=DISPLAY=:0
+  Environment=XAUTHORITY=/home/en/.Xauthority
+  ExecStart=/home/en/문서/신규보드_충전기_프로그램/ChargerController/build/ChargerController
+  Restart=always
+  RestartSec=3
+
+  [Install]
+  WantedBy=graphical.target
+
+  3. 서비스 활성화
+  sudo systemctl daemon-reload
+  sudo systemctl enable charger.service
+
+  4. 재부팅
+  sudo reboot
+
+  ---
+  유용한 명령어:
+  sudo systemctl start charger    # 수동 시작
+  sudo systemctl stop charger     # 중지
+  sudo systemctl status charger   # 상태 확인
+  sudo systemctl disable charger  # 자동실행 해제

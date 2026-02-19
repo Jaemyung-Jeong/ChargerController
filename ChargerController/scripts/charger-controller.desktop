@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ChargerController
+Comment=EV Charger Controller
+Exec=/usr/local/bin/ChargerController -c can0 -s can1 -d
+Terminal=false
+X-GNOME-Autostart-enabled=true

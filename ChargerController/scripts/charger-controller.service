@@ -1,0 +1,25 @@
+[Unit]
+Description=EV Charger Controller Service
+After=network.target can-setup.service graphical.target
+Wants=network.target
+Requires=can-setup.service
+
+[Service]
+Type=simple
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/pi/.Xauthority
+User=pi
+ExecStart=/usr/local/bin/ChargerController -c can0 -s can1 -d
+ExecStop=/bin/kill -SIGTERM $MAINPID
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=charger-controller
+
+# Resource limits
+MemoryMax=256M
+CPUQuota=80%
+
+[Install]
+WantedBy=graphical.target
